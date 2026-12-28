@@ -8,7 +8,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -17,9 +17,15 @@ jobs:
           cd fis_tarayici
           flutter create --platforms=android --org com.muhasebe --project-name fis_tarayici .
           rm -rf test
-          echo '-dontwarn com.google.mlkit.vision.text.**' > android/app/proguard-rules.pro
+          cat << 'EOF' > android/app/proguard-rules.pro
+          -dontwarn com.google.mlkit.**
+          -keep class com.google.mlkit.** { *; }
+          -keep class androidx.camera.** { *; }
+          -keep class org.opencv.** { *; }
+          EOF
+          sed -i '/signingConfig = signingConfigs.getByName("debug")/a \            isMinifyEnabled = false\n            isShrinkResources = false\n            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")' android/app/build.gradle.kts
           flutter pub get
-          sed -i -E 's/compileSdk( =)? 33/compileSdk = 36/' $HOME/.pub-cache/hosted/pub.dev/opencv_*/android/build.gradle
+          find ~/.pub-cache -path "*/opencv_dart*/android/build.gradle*" -exec sed -i -E 's/(compileSdk(Version)?[[:space:]=]+)3[0-4]/\135/g' {} +
           flutter build apk --release --target-platform android-arm64
       - uses: actions/upload-artifact@v4
         with:
