@@ -26,7 +26,7 @@ jobs:
           sed -i '/signingConfig = signingConfigs.getByName("debug")/a \            isMinifyEnabled = false\n            isShrinkResources = false\n            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")' android/app/build.gradle.kts
           flutter pub get
           find ~/.pub-cache -path "*/opencv_dart*/android/build.gradle*" -exec sed -i -E 's/(compileSdk(Version)?[[:space:]=]+)3[0-4]/\135/g' {} +
-          flutter build apk --release --target-platform android-arm64
+          flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
           name: fis-tarayici-apk
